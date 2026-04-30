@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contagem Regressiva | OS LIFE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #16a34a;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-soft: #eef4ff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #dbe3ef;
+            --shadow: 0 24px 70px rgba(15, 23, 42, 0.10);
+            --footer-bg: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                linear-gradient(180deg, rgba(37, 99, 235, 0.08), transparent 420px),
+                var(--bg);
+            color: var(--text);
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app-shell {
+            width: min(1120px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 24px 0 56px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 44px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 900;
+            letter-spacing: 0;
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .brand-text strong {
+            display: block;
+            font-size: 15px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .brand-text span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-btn,
+        .text-btn,
+        .primary-btn {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            min-height: 42px;
+            border-radius: 12px;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+
+        .icon-btn {
+            display: grid;
+            place-items: center;
+            width: 42px;
+        }
+
+        .text-btn,
+        .primary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 15px;
+            font-size: 13px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .primary-btn {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .google-btn img {
+            width: 16px;
+            height: 16px;
+        }
+
+        .icon-btn:hover,
+        .text-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .primary-btn:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .hero {
+            margin-bottom: 28px;
+        }
+
+        .hero-panel,
+        .composer,
+        .toolbar,
+        .empty-state,
+        .timer-card {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-panel {
+            border-radius: 22px;
+            padding: clamp(24px, 3vw, 36px);
+            text-align: center;
+        }
+
+        h1 {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            max-width: 100%;
+            margin: 0 auto 14px;
+            font-size: clamp(28px, 4vw, 46px);
+            line-height: 1;
+            font-weight: 900;
+            letter-spacing: 0;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .title-icon {
+            display: grid;
+            place-items: center;
+            width: clamp(38px, 5vw, 52px);
+            height: clamp(38px, 5vw, 52px);
+            flex: 0 0 auto;
+            border-radius: 14px;
+            background: var(--primary);
+            color: #fff;
+            font-size: clamp(18px, 2.5vw, 24px);
+        }
+
+        .hero-panel p {
+            max-width: 560px;
+            margin: 0 auto;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .composer {
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(150px, 0.8fr) minmax(150px, 0.7fr) auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+        }
+
+        .field label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            min-height: 46px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--text);
+            padding: 0 13px;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .quick-area {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .quick-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .quick-title {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--muted);
+            min-height: 34px;
+            padding: 0 12px;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .tag:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .toolbar {
+            border-radius: 18px;
+            padding: 14px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .search-wrap i {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            color: var(--muted);
+            transform: translateY(-50%);
+        }
+
+        .search-wrap input {
+            width: 100%;
+            min-height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0 14px 0 40px;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .segmented {
+            display: flex;
+            gap: 6px;
+            padding: 4px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .segmented button {
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--muted);
+            min-height: 34px;
+            padding: 0 12px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .segmented button.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        }
+
+        .timer-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .timer-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .timer-card.urgent {
+            border-color: rgba(220, 38, 38, 0.35);
+        }
+
+        .card-progress {
+            position: absolute;
+            inset: 0 auto auto 0;
+            width: var(--progress, 0%);
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .timer-layout {
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) auto;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .event-meta {
+            min-width: 0;
+        }
+
+        .event-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .event-icon {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--surface-soft);
+            color: var(--primary);
+        }
+
+        .event-name {
+            min-width: 0;
+            color: var(--text);
+            font-size: 20px;
+            line-height: 1.2;
+            font-weight: 900;
+            text-transform: uppercase;
+            overflow-wrap: anywhere;
+        }
+
+        .event-date {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+            font-weight: 800;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 24px;
+            border-radius: 999px;
+            padding: 0 9px;
+            margin-top: 10px;
+            background: #ecfdf5;
+            color: #047857;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 88px);
+            gap: 8px;
+        }
+
+        .unit {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #fff;
+            min-height: 86px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .number {
+            color: var(--text);
+            font-size: 32px;
+            line-height: 1;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .unit:last-child .number {
+            color: var(--primary);
+        }
+
+        .label {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .card-actions .icon-btn {
+            width: 36px;
+            min-height: 36px;
+            border-radius: 10px;
+        }
+
+        .delete:hover {
+            border-color: rgba(220, 38, 38, 0.4);
+            color: var(--danger);
+        }
+
+        .empty-state {
+            display: none;
+            border-radius: 18px;
+            padding: 34px;
+            text-align: center;
+        }
+
+        .empty-state.visible {
+            display: block;
+        }
+
+        .empty-state i {
+            color: var(--primary);
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state strong {
+            display: block;
+            font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .info-footer {
+            width: 100%;
+            background: var(--footer-bg);
+            color: #fff;
+            padding: 54px 16px;
+        }
+
+        .info-content {
+            width: min(900px, 100%);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .info-block h2 {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .info-block p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.7;
+            font-weight: 600;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(15, 23, 42, 0.72);
+        }
+
+        .modal.visible {
+            display: flex;
+        }
+
+        .modal-content {
+            width: min(460px, 100%);
+            border-radius: 20px;
+            background: #fff;
+            padding: 26px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-content h2 {
+            font-size: 22px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            color: var(--muted);
+            line-height: 1.7;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            border-top: 1px solid var(--border);
+            padding: 16px 0;
+        }
+
+        .setting-row strong {
+            display: block;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .setting-row span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .donation-card {
+            border: 1px dashed rgba(37, 99, 235, 0.45);
+            border-radius: 16px;
+            background: #eff6ff;
+            padding: 16px;
+            margin: 8px 0 18px;
+        }
+
+        .donation-card h3 {
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .donation-card p {
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .pix-copy {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 8px;
+        }
+
+        .pix-copy input {
+            min-width: 0;
+            min-height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--text);
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .switch {
+            position: relative;
+            flex: 0 0 auto;
+            width: 48px;
+            height: 28px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            background: #cbd5e1;
+            transition: 0.2s;
+        }
+
+        .slider::before {
+            content: "";
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            left: 3px;
+            top: 3px;
+            border-radius: 50%;
+            background: #fff;
+            transition: 0.2s;
+        }
+
+        .switch input:checked + .slider {
+            background: var(--primary);
+        }
+
+        .switch input:checked + .slider::before {
+            transform: translateX(20px);
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            z-index: 60;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            border-radius: 12px;
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: var(--shadow);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 980px) {
+            .info-content {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .form-grid .primary-btn {
+                grid-column: span 2;
+            }
+
+            .timer-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .countdown-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .app-shell {
+                width: min(100% - 20px, 1120px);
+                padding-top: 14px;
+            }
+
+            .topbar,
+            .toolbar,
+            .quick-head {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .top-actions,
+            .segmented {
+                width: 100%;
+            }
+
+            .top-actions .text-btn,
+            .segmented button {
+                flex: 1;
+            }
+
+            .hero-panel,
+            .composer,
+            .timer-card {
+                border-radius: 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid .primary-btn {
+                grid-column: auto;
+            }
+
+            .countdown-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .unit {
+                min-height: 78px;
+            }
+
+            .number {
+                font-size: 28px;
+            }
+
+            h1 {
+                gap: 8px;
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <nav class="topbar" aria-label="Menu principal">
+            <div class="brand">
+                <div class="brand-mark">OS</div>
+                <div class="brand-text">
+                    <strong>OS LIFE</strong>
+                    <span>Contagem regressiva</span>
+                </div>
+            </div>
+
+            <div class="top-actions">
+                <button class="text-btn google-btn" id="googleLoginBtn" type="button" title="Entrar com Google">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="">
+                    Login
+                </button>
+                <button class="text-btn" id="exportBtn" type="button" title="Exportar eventos">
+                    <i class="fas fa-file-export" aria-hidden="true"></i>
+                    Exportar
+                </button>
+                <button class="icon-btn" id="settingsBtn" type="button" title="Configuracoes">
+                    <i class="fas fa-gear" aria-hidden="true"></i>
+                    <span class="sr-only"></span>
+                </button>
+            </div>
+        </nav>
+
+        <header class="hero">
+            <section class="hero-panel">
+                <h1><span class="title-icon"><i class="fas fa-clock" aria-hidden="true"></i></span>Contagem Regressiva</h1>
+                <p>Organize feriados, aniversarios, metas e datas importantes em uma linha do tempo viva, com recorrencia automatica e salvamento no seu navegador.</p>
+            </section>
+        </header>
+
+        <main>
+            <section class="composer" aria-label="Adicionar evento">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="eventName">Nome do evento</label>
+                        <input id="eventName" type="text" maxlength="64" placeholder="Ex: Viagem, prova, aniversario">
+                    </div>
+
+                    <div class="field">
+                        <label for="eventDate">Data</label>
+                        <input id="eventDate" type="date">
+                    </div>
+
+                    <div class="field">
+                        <label for="eventRepeat">Recorrencia</label>
+                        <select id="eventRepeat">
+                            <option value="once">Uma vez</option>
+                            <option value="yearly">Todo ano</option>
+                        </select>
+                    </div>
+
+                    <button class="primary-btn" id="addBtn" type="button">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                        Ativar
+                    </button>
+                </div>
+
+                <div class="quick-area">
+                    <div class="quick-head">
+                        <div class="quick-title">Adicionar rapidamente</div>
+                        <button class="text-btn" id="clearPastBtn" type="button" title="Remover eventos encerrados">
+                            <i class="fas fa-broom" aria-hidden="true"></i>
+                            Limpar finalizados
+                        </button>
+                    </div>
+                    <div class="tags" id="quickTags"></div>
+                </div>
+            </section>
+
+            <section class="toolbar" aria-label="Filtros">
+                <div class="search-wrap">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input id="searchInput" type="search" placeholder="Buscar evento">
+                </div>
+                <div class="segmented" role="tablist" aria-label="Ordenacao">
+                    <button class="active" type="button" data-sort="date">Data</button>
+                    <button type="button" data-sort="created">Criacao</button>
+                    <button type="button" data-sort="name">Nome</button>
+                </div>
+            </section>
+
+            <section class="timer-list" id="timersArea" aria-live="polite"></section>
+
+            <section class="empty-state visible" id="emptyState">
+                <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+                <strong>Nenhuma contagem criada</strong>
+                <p>Adicione uma data manualmente ou use uma sugestao rapida para comecar.</p>
+            </section>
+        </main>
+    </div>
+
+    <section class="info-footer">
+        <div class="info-content">
+            <div class="info-block">
+                <h2>Precisao diaria</h2>
+                <p>A tela mostra dias, horas, minutos e segundos restantes, atualizando automaticamente sem perder seus eventos salvos.</p>
+            </div>
+            <div class="info-block">
+                <h2>Datas recorrentes</h2>
+                <p>Eventos anuais sempre pulam para a proxima ocorrencia quando a data do ano atual ja passou.</p>
+            </div>
+            <div class="info-block">
+                <h2>Controle local</h2>
+                <p>Os dados ficam no navegador por localStorage, com exportacao em JSON para backup simples.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal-content">
+            <h2 id="settingsTitle">Configuracoes</h2>
+            <p>Ajustes rapidos para deixar o painel do jeito que voce prefere.</p>
+
+            <div class="donation-card">
+                <h3><i class="fas fa-qrcode" aria-hidden="true"></i> Apoie por Pix</h3>
+                <p>Copie a chave Pix abaixo para contribuir com a manutencao do projeto.</p>
+                <div class="pix-copy">
+                    <input id="pixKey" type="text" value="sua-chave-pix-aqui" readonly aria-label="Chave Pix para doacao">
+                    <button class="primary-btn" id="copyPixBtn" type="button">
+                        <i class="fas fa-copy" aria-hidden="true"></i>
+                        Copiar
+                    </button>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <strong>Destacar eventos urgentes</strong>
+                    <span>Realce eventos com menos de 7 dias.</span>
+                </div>
+                <label class="switch">
+                    <input id="urgentToggle" type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <strong>Confirmar exclusao</strong>
+                    <span>Pede confirmacao antes de apagar.</span>
+                </div>
+                <label class="switch">
+                    <input id="confirmToggle" type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <button class="primary-btn" id="closeSettingsBtn" type="button" style="width: 100%;">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        const STORAGE_KEY = "os_life_countdown_v8";
+        const SETTINGS_KEY = "os_life_countdown_settings_v1";
+
+        const quickDates = [
+            { name: "Confraternizacao Universal", month: 1, day: 1 },
+            { name: "Aniversario de SP", month: 1, day: 25 },
+            { name: "Dia da Mulher", month: 3, day: 8 },
+            { name: "Tiradentes", month: 4, day: 21 },
+            { name: "Dia do Trabalhador", month: 5, day: 1 },
+            { name: "Dia dos Namorados", month: 6, day: 12 },
+            { name: "Independencia do Brasil", month: 9, day: 7 },
+            { name: "Nossa Sra. Aparecida", month: 10, day: 12 },
+            { name: "Dia do Professor", month: 10, day: 15 },
+            { name: "Finados", month: 11, day: 2 },
+            { name: "Proclamacao da Republica", month: 11, day: 15 },
+            { name: "Consciencia Negra", month: 11, day: 20 },
+            { name: "Vespera de Natal", month: 12, day: 24 },
+            { name: "Natal", month: 12, day: 25 },
+            { name: "Vespera de Ano Novo", month: 12, day: 31 }
+        ];
+
+        const state = {
+            timers: loadJSON(STORAGE_KEY, []),
+            settings: loadJSON(SETTINGS_KEY, { urgent: true, confirmDelete: true }),
+            sort: "date",
+            search: ""
+        };
+
+        const els = {
+            eventName: document.getElementById("eventName"),
+            eventDate: document.getElementById("eventDate"),
+            eventRepeat: document.getElementById("eventRepeat"),
+            addBtn: document.getElementById("addBtn"),
+            quickTags: document.getElementById("quickTags"),
+            timersArea: document.getElementById("timersArea"),
+            emptyState: document.getElementById("emptyState"),
+            searchInput: document.getElementById("searchInput"),
+            googleLoginBtn: document.getElementById("googleLoginBtn"),
+            exportBtn: document.getElementById("exportBtn"),
+            clearPastBtn: document.getElementById("clearPastBtn"),
+            settingsBtn: document.getElementById("settingsBtn"),
+            settingsModal: document.getElementById("settingsModal"),
+            closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+            pixKey: document.getElementById("pixKey"),
+            copyPixBtn: document.getElementById("copyPixBtn"),
+            urgentToggle: document.getElementById("urgentToggle"),
+            confirmToggle: document.getElementById("confirmToggle"),
+            toast: document.getElementById("toast")
+        };
+
+        function loadJSON(key, fallback) {
+            try {
+                return JSON.parse(localStorage.getItem(key)) || fallback;
+            } catch (error) {
+                return fallback;
+            }
+        }
+
+        function save() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.timers));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+        }
+
+        function formatDateInput(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        function parseLocalDate(dateStr) {
+            return new Date(`${dateStr}T00:00:00`);
+        }
+
+        function getNextTarget(timer) {
+            const now = new Date();
+            const target = parseLocalDate(timer.date);
+
+            if (timer.repeat === "yearly") {
+                target.setFullYear(now.getFullYear());
+                if (target < now) {
+                    target.setFullYear(now.getFullYear() + 1);
+                }
+            }
+
+            return target;
+        }
+
+        function getTimeLeft(timer) {
+            const now = new Date();
+            const target = getNextTarget(timer);
+            const total = Math.max(0, target.getTime() - now.getTime());
+            const seconds = Math.floor(total / 1000);
+
+            return {
+                total,
+                target,
+                days: Math.floor(seconds / 86400),
+                hours: Math.floor((seconds % 86400) / 3600),
+                minutes: Math.floor((seconds % 3600) / 60),
+                seconds: seconds % 60
+            };
+        }
+
+        function getProgress(timer, target) {
+            const created = timer.createdAt || Date.now();
+            const start = new Date(created).getTime();
+            const end = target.getTime();
+            const now = Date.now();
+
+            if (end <= start) return 100;
+            return Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100));
+        }
+
+        function normalizeTimer(timer) {
+            return {
+                id: timer.id || crypto.randomUUID(),
+                name: timer.name || "Evento",
+                date: timer.date,
+                repeat: timer.repeat || (timer.isAnniv ? "yearly" : "once"),
+                createdAt: timer.createdAt || Date.now()
+            };
+        }
+
+        function addTimer(name, date, repeat) {
+            const cleanName = name.trim();
+            if (!cleanName || !date) {
+                showToast("Preencha nome e data para ativar.");
+                return;
+            }
+
+            state.timers.push({
+                id: crypto.randomUUID(),
+                name: cleanName,
+                date,
+                repeat,
+                createdAt: Date.now()
+            });
+
+            save();
+            render();
+            els.eventName.value = "";
+            showToast("Contagem ativada.");
+        }
+
+        function addQuickDate(item) {
+            const now = new Date();
+            let target = new Date(now.getFullYear(), item.month - 1, item.day);
+
+            if (target < now) {
+                target = new Date(now.getFullYear() + 1, item.month - 1, item.day);
+            }
+
+            addTimer(item.name, formatDateInput(target), "yearly");
+        }
+
+        function removeTimer(id) {
+            const timer = state.timers.find((item) => item.id === id);
+            if (!timer) return;
+
+            if (state.settings.confirmDelete && !confirm(`Remover "${timer.name}"?`)) {
+                return;
+            }
+
+            state.timers = state.timers.filter((item) => item.id !== id);
+            save();
+            render();
+            showToast("Evento removido.");
+        }
+
+        function moveTimer(id, direction) {
+            const index = state.timers.findIndex((item) => item.id === id);
+            const newIndex = index + direction;
+
+            if (index < 0 || newIndex < 0 || newIndex >= state.timers.length) return;
+
+            [state.timers[index], state.timers[newIndex]] = [state.timers[newIndex], state.timers[index]];
+            save();
+            render();
+        }
+
+        function clearPastTimers() {
+            const before = state.timers.length;
+            state.timers = state.timers.filter((timer) => timer.repeat === "yearly" || getTimeLeft(timer).total > 0);
+            save();
+            render();
+            showToast(before === state.timers.length ? "Nada para limpar." : "Eventos finalizados removidos.");
+        }
+
+        function exportTimers() {
+            const payload = JSON.stringify({ exportedAt: new Date().toISOString(), timers: state.timers }, null, 2);
+            const blob = new Blob([payload], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `os-life-contagem-${formatDateInput(new Date())}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast("Backup exportado.");
+        }
+
+        function handleGoogleLogin() {
+            showToast("Botao pronto. Conecte um Client ID Google para ativar o login real.");
+        }
+
+        async function copyPixKey() {
+            const pixKey = els.pixKey.value.trim();
+
+            if (!pixKey || pixKey === "sua-chave-pix-aqui") {
+                showToast("Configure sua chave Pix no campo antes de divulgar.");
+                els.pixKey.focus();
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(pixKey);
+                showToast("Chave Pix copiada.");
+            } catch (error) {
+                els.pixKey.select();
+                document.execCommand("copy");
+                showToast("Chave Pix copiada.");
+            }
+        }
+
+        function getVisibleTimers() {
+            const search = state.search.trim().toLowerCase();
+            const timers = state.timers.map(normalizeTimer).filter((timer) => {
+                return !search || timer.name.toLowerCase().includes(search);
+            });
+
+            return timers.sort((a, b) => {
+                if (state.sort === "name") return a.name.localeCompare(b.name, "pt-BR");
+                if (state.sort === "created") return a.createdAt - b.createdAt;
+                return getNextTarget(a) - getNextTarget(b);
+            });
+        }
+
+        function renderTags() {
+            els.quickTags.innerHTML = "";
+
+            quickDates.forEach((item) => {
+                const button = document.createElement("button");
+                button.className = "tag";
+                button.type = "button";
+                button.textContent = item.name;
+                button.addEventListener("click", () => addQuickDate(item));
+                els.quickTags.appendChild(button);
+            });
+        }
+
+        function render() {
+            state.timers = state.timers.map(normalizeTimer);
+            const timers = getVisibleTimers();
+            els.timersArea.innerHTML = "";
+            els.emptyState.classList.toggle("visible", timers.length === 0);
+
+            timers.forEach((timer) => {
+                const left = getTimeLeft(timer);
+                const progress = getProgress(timer, left.target);
+                const isUrgent = state.settings.urgent && left.days < 7;
+                const card = document.createElement("article");
+                card.className = `timer-card${isUrgent ? " urgent" : ""}`;
+                card.style.setProperty("--progress", `${progress}%`);
+
+                card.innerHTML = `
+                    <div class="card-progress"></div>
+                    <div class="timer-layout">
+                        <div class="event-meta">
+                            <div class="event-row">
+                                <div class="event-icon">
+                                    <i class="fas ${timer.repeat === "yearly" ? "fa-rotate" : "fa-bullseye"}" aria-hidden="true"></i>
+                                </div>
+                                <div class="event-name">${escapeHTML(timer.name)}</div>
+                            </div>
+                            <div class="event-date">${formatReadableDate(left.target)} ${left.total === 0 ? "Ja chegou" : "as 00:00"}</div>
+                            <div class="badge">
+                                <i class="fas ${timer.repeat === "yearly" ? "fa-calendar-days" : "fa-clock"}" aria-hidden="true"></i>
+                                ${timer.repeat === "yearly" ? "Recorrente anual" : "Evento unico"}
+                            </div>
+                            <div class="card-actions">
+                                <button class="icon-btn" type="button" data-action="up" title="Mover para cima">
+                                    <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                                </button>
+                                <button class="icon-btn" type="button" data-action="down" title="Mover para baixo">
+                                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                                </button>
+                                <button class="icon-btn delete" type="button" data-action="delete" title="Excluir">
+                                    <i class="fas fa-trash" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="countdown-grid" aria-label="Tempo restante">
+                            ${renderUnit(left.days, "Dias")}
+                            ${renderUnit(left.hours, "Horas")}
+                            ${renderUnit(left.minutes, "Min")}
+                            ${renderUnit(left.seconds, "Seg")}
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector('[data-action="up"]').addEventListener("click", () => moveTimer(timer.id, -1));
+                card.querySelector('[data-action="down"]').addEventListener("click", () => moveTimer(timer.id, 1));
+                card.querySelector('[data-action="delete"]').addEventListener("click", () => removeTimer(timer.id));
+                els.timersArea.appendChild(card);
+            });
+        }
+
+        function renderUnit(value, label) {
+            return `
+                <div class="unit">
+                    <div class="number">${String(value).padStart(label === "Dias" ? 1 : 2, "0")}</div>
+                    <div class="label">${label}</div>
+                </div>
+            `;
+        }
+
+        function formatReadableDate(date) {
+            return new Intl.DateTimeFormat("pt-BR", {
+                weekday: "long",
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            }).format(date);
+        }
+
+        function escapeHTML(value) {
+            return value.replace(/[&<>"']/g, (char) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char]));
+        }
+
+        function showToast(message) {
+            els.toast.textContent = message;
+            els.toast.classList.add("visible");
+            clearTimeout(showToast.timeout);
+            showToast.timeout = setTimeout(() => els.toast.classList.remove("visible"), 2200);
+        }
+
+        function bindEvents() {
+            els.addBtn.addEventListener("click", () => {
+                addTimer(els.eventName.value, els.eventDate.value, els.eventRepeat.value);
+            });
+
+            els.eventName.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") {
+                    addTimer(els.eventName.value, els.eventDate.value, els.eventRepeat.value);
+                }
+            });
+
+            els.searchInput.addEventListener("input", (event) => {
+                state.search = event.target.value;
+                render();
+            });
+
+            document.querySelectorAll("[data-sort]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    document.querySelectorAll("[data-sort]").forEach((item) => item.classList.remove("active"));
+                    button.classList.add("active");
+                    state.sort = button.dataset.sort;
+                    render();
+                });
+            });
+
+            els.clearPastBtn.addEventListener("click", clearPastTimers);
+            els.googleLoginBtn.addEventListener("click", handleGoogleLogin);
+            els.exportBtn.addEventListener("click", exportTimers);
+            els.copyPixBtn.addEventListener("click", copyPixKey);
+            els.settingsBtn.addEventListener("click", () => els.settingsModal.classList.add("visible"));
+            els.closeSettingsBtn.addEventListener("click", () => els.settingsModal.classList.remove("visible"));
+
+            els.settingsModal.addEventListener("click", (event) => {
+                if (event.target === els.settingsModal) {
+                    els.settingsModal.classList.remove("visible");
+                }
+            });
+
+            els.urgentToggle.addEventListener("change", (event) => {
+                state.settings.urgent = event.target.checked;
+                save();
+                render();
+            });
+
+            els.confirmToggle.addEventListener("change", (event) => {
+                state.settings.confirmDelete = event.target.checked;
+                save();
+            });
+        }
+
+        function init() {
+            els.eventDate.min = formatDateInput(new Date());
+            els.urgentToggle.checked = state.settings.urgent;
+            els.confirmToggle.checked = state.settings.confirmDelete;
+            renderTags();
+            bindEvents();
+            render();
+            setInterval(render, 1000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
