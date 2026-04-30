@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metanoia OS | Vision</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Sora:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #6366f1; 
+            --bg: #ffffff; 
+            --sidebar-bg: #f8fafc;
+            --card: #ffffff; 
+            --text: #0f172a; 
+            --muted: #64748b; 
+            --border: #e2e8f0;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+        .hidden { display: none !important; }
+
+        /* SIDEBAR */
+        .sidebar { position:fixed; width:220px; height:100vh; background:var(--sidebar-bg); padding:30px 20px; border-right:1px solid var(--border); z-index: 100; }
+        .sidebar h2 { font-family: 'Sora'; font-weight:800; font-size: 18px; margin-bottom:40px; letter-spacing: -1px; }
+        .nav { padding:12px 15px; border-radius:8px; cursor:pointer; color:var(--muted); margin-bottom:8px; font-weight:400; font-size: 14px; display:flex; align-items:center; gap:12px; transition: 0.2s; }
+        .nav:hover { color: var(--text); background: #f1f5f9; }
+        .active { font-weight: 600; color: var(--primary); background: #eef2ff; border-left: 3px solid var(--primary); border-radius: 0 8px 8px 0; }
+
+        /* MAIN CENTRALIZADA */
+        .main { margin-left:220px; padding:60px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .container { width: 100%; max-width: 900px; }
+
+        /* DASHBOARD - CRONÔMETRO GRANDE */
+        .hero-timer { margin-bottom: 50px; padding: 40px; border-radius: 24px; background: #fff; border: 1px solid var(--border); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
+        .hero-timer h1 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 20px; }
+        .big-clock { font-family: 'Sora'; font-size: 64px; font-weight: 800; color: var(--text); letter-spacing: -2px; line-height: 1; }
+        .big-clock span { color: var(--primary); font-size: 20px; margin-left: 5px; font-weight: 400; letter-spacing: 0; }
+
+        /* GRID DE CRONÔMETROS */
+        .timer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; width: 100%; }
+        .card-timer { background: #fff; border: 1px solid var(--border); padding: 25px; border-radius: 16px; position: relative; transition: 0.3s; text-align: left; }
+        .card-timer:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05); }
+        .timer-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+        .timer-val { font-size: 24px; font-weight: 800; margin-bottom: 5px; font-family: 'Sora'; }
+        .timer-sub { font-size: 11px; color: var(--primary); font-weight: 600; }
+
+        /* BUSCA E FORM */
+        .search-container { width: 100%; max-width: 500px; position: relative; margin-bottom: 40px; }
+        .search-bar { width: 100%; padding: 14px 20px; border-radius: 12px; border: 1px solid var(--border); background: #f8fafc; outline: none; transition: 0.3s; }
+        .search-bar:focus { border-color: var(--primary); background: #fff; }
+
+        .add-form { background: #f8fafc; padding: 20px; border-radius: 16px; border: 1px solid var(--border); display: flex; gap: 10px; margin-bottom: 40px; }
+        .add-form input { flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 8px; outline: none; }
+        
+        button { background: var(--text); color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        button:hover { background: var(--primary); }
+        .delete-ico { position: absolute; top: 15px; right: 15px; color: #ef4444; font-size: 12px; cursor: pointer; opacity: 0.2; }
+        .delete-ico:hover { opacity: 1; }
+
+        /* VIEWER */
+        .video-box { position:relative; padding-bottom: 56.25%; height: 0; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 20px; }
+        .video-box iframe { position: absolute; inset:0; width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" style="height:100vh; display:flex; align-items:center; justify-content:center; background:var(--sidebar-bg);">
+        <div class="hero-timer" style="width:320px; text-align:center;">
+            <h2 style="font-family:'Sora'; margin-bottom:20px;">Metanoia<span>OS</span></h2>
+            <input id="pass-input" type="password" placeholder="Senha" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:15px;">
+            <button onclick="login()" style="width:100%">Entrar</button>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <aside class="sidebar">
+            <h2 style="color:var(--primary)">Metanoia</h2>
+            <div class="nav active" onclick="show('dash',this)"><i class="fas fa-th-large"></i> Dashboard</div>
+            <div class="nav" onclick="show('library',this)"><i class="fas fa-book"></i> Biblioteca</div>
+            <div class="nav" onclick="show('videos',this)"><i class="fas fa-play"></i> Vídeos</div>
+            <div class="nav" onclick="show('admin',this)"><i class="fas fa-cog"></i> Config</div>
+            <div class="nav" onclick="logout()" style="margin-top:40px; color:var(--muted);"><i class="fas fa-sign-out-alt"></i> Sair</div>
+        </aside>
+
+        <main class="main">
+            <div class="container">
+                
+                <!-- DASHBOARD -->
+                <div id="dash">
+                    <div class="hero-timer" id="main-countdown-area">
+                        <h1>Tempo até o próximo marco</h1>
+                        <div class="big-clock" id="hero-clock">00<span>d</span> 00<span>h</span> 00<span>m</span></div>
+                        <p id="hero-label" style="margin-top:15px; color:var(--muted); font-weight:600;">Selecione ou crie um cronômetro</p>
+                    </div>
+
+                    <div class="add-form">
+                        <input type="text" id="new-timer-name" placeholder="Nome do Evento">
+                        <input type="date" id="new-timer-date">
+                        <button onclick="addTimer()">Criar</button>
+                    </div>
+
+                    <div id="timer-list" class="timer-grid"></div>
+                </div>
+
+                <!-- BIBLIOTECA -->
+                <div id="library" class="hidden">
+                    <div class="search-container"><input type="text" class="search-bar" placeholder="Pesquisar livros..." onkeyup="filter('lib')"></div>
+                    <div id="lib-content" style="text-align: left;"></div>
+                </div>
+
+                <!-- VIDEOS -->
+                <div id="videos" class="hidden">
+                    <div class="search-container"><input type="text" class="search-bar" placeholder="Pesquisar vídeos..." onkeyup="filter('vid')"></div>
+                    <div id="vid-content" style="text-align: left;"></div>
+                </div>
+
+                <!-- VIEWER -->
+                <div id="viewer" class="hidden" style="text-align: left;">
+                    <button onclick="show(lastTab)" style="background:none; color:var(--text); border:1px solid var(--border); margin-bottom:30px;">← Voltar</button>
+                    <div id="viewer-box"></div>
+                </div>
+
+                <!-- ADMIN -->
+                <div id="admin" class="hidden">
+                    <div class="hero-timer" style="text-align: left;">
+                        <select id="adm-type" onchange="toggleAdm()" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--border);">
+                            <option value="book">Livro</option>
+                            <option value="video">Vídeo</option>
+                        </select>
+                        <div id="adm-book-sel-div"><select id="adm-book-sel" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--border);" onchange="loadBook()"></select></div>
+                        <input id="adm-buy" placeholder="Link de Compra" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--border);">
+                        <textarea id="adm-text" style="width:100%; height:150px; padding:12px; border-radius:8px; border:1px solid var(--border);" placeholder="Resumo..."></textarea>
+                        <button onclick="saveContent()" style="width:100%">Salvar</button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const SCHEMA_CATS = ["🧠 Mentalidade", "🚀 Produtividade", "💰 Finanças", "🤝 Social", "🧘 Espiritualidade", "🍏 Saúde"];
+        let DB = JSON.parse(localStorage.getItem("metanoia_v3_db")) || { books: [], videos: [], timers: [] };
+        let lastTab = 'dash';
+
+        // Inicialização de livros (mesma lógica anterior)
+        if(!DB.books.length) {
+            let idCount = 1;
+            SCHEMA_CATS.forEach(cat => {
+                for(let i=1; i<=5; i++) DB.books.push({id: idCount++, title: `Livro ${idCount} da Categoria ${cat}`, super: cat, done: false, content: "", buy: ""});
+            });
+        }
+
+        function save() { localStorage.setItem("metanoia_v3_db", JSON.stringify(DB)); }
+
+        function login() {
+            if(document.getElementById("pass-input").value === "123") {
+                localStorage.setItem("session_m", "active");
+                location.reload();
+            } else alert("Senha: 123");
+        }
+
+        window.onload = () => {
+            if(localStorage.getItem("session_m")) {
+                document.getElementById("login-screen").classList.add("hidden");
+                document.getElementById("app").classList.remove("hidden");
+                render();
+                setInterval(render, 60000); // Atualiza cronômetros a cada minuto
+                initAdm();
+            }
+        };
+
+        function logout() { localStorage.removeItem("session_m"); location.reload(); }
+
+        function show(v, el) {
+            lastTab = (v === 'viewer') ? lastTab : v;
+            document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+            if(el) el.classList.add('active');
+            ["dash", "library", "videos", "admin", "viewer"].forEach(x => document.getElementById(x).classList.add("hidden"));
+            document.getElementById(v).classList.remove("hidden");
+        }
+
+        // LÓGICA DE CRONÔMETRO
+        function addTimer() {
+            const name = document.getElementById("new-timer-name").value;
+            const date = document.getElementById("new-timer-date").value;
+            if(!name || !date) return;
+            DB.timers.push({ id: Date.now(), name, date });
+            save(); render();
+            document.getElementById("new-timer-name").value = "";
+        }
+
+        function deleteTimer(id) {
+            DB.timers = DB.timers.filter(t => t.id !== id);
+            save(); render();
+        }
+
+        function calculate(target) {
+            const diff = new Date(target) - new Date();
+            if(diff < 0) return { d:0, h:0, m:0, expired: true };
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / 1000 / 60) % 60);
+            return { d, h, m, expired: false };
+        }
+
+        function render() {
+            const list = document.getElementById("timer-list");
+            list.innerHTML = "";
+            
+            if(DB.timers.length > 0) {
+                const first = DB.timers[0];
+                const time = calculate(first.date);
+                document.getElementById("hero-clock").innerHTML = `${time.d}<span>d</span> ${time.h}<span>h</span> ${time.m}<span>m</span>`;
+                document.getElementById("hero-label").innerText = first.name;
+
+                DB.timers.forEach(t => {
+                    const time = calculate(t.date);
+                    list.innerHTML += `
+                        <div class="card-timer">
+                            <i class="fas fa-times delete-ico" onclick="deleteTimer(${t.id})"></i>
+                            <div class="timer-title">${t.name}</div>
+                            <div class="timer-val">${time.d}d ${time.h}h</div>
+                            <div class="timer-sub">${t.date.split("-").reverse().join("/")}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Render Biblioteca e Vídeos (mesma estrutura do grid anterior)
+            renderGrid("lib-content", DB.books, "book");
+            renderGrid("vid-content", DB.videos, "video");
+        }
+
+        function renderGrid(id, data, type) {
+            const cont = document.getElementById(id);
+            cont.innerHTML = "";
+            SCHEMA_CATS.forEach(cat => {
+                const items = data.filter(i => i.super === cat);
+                if(items.length > 0 || type === 'book') {
+                    cont.innerHTML += `<div class="cat-title">${cat}</div><div class="timer-grid">`;
+                    items.forEach(i => {
+                        cont.innerHTML += `<div class="card-timer" style="cursor:pointer" onclick="openItem('${type}', ${i.id})">
+                            <div class="timer-val" style="font-size:13px">${i.title}</div>
+                        </div>`;
+                    });
+                    cont.innerHTML += `</div>`;
+                }
+            });
+        }
+
+        function openItem(type, id) {
+            const item = (type === 'book' ? DB.books : DB.videos).find(x => x.id == id);
+            show('viewer');
+            document.getElementById("viewer-box").innerHTML = `
+                <div class="hero-timer" style="text-align: left;">
+                    <h2 style="font-family:'Sora'">${item.title}</h2>
+                    <p style="color:var(--primary); font-weight:700; margin-bottom:20px;">${item.super}</p>
+                    <div style="white-space:pre-wrap; line-height:1.8; color:var(--muted)">${item.content || 'Nenhum resumo cadastrado.'}</div>
+                </div>
+            `;
+        }
+
+        // Admin functions (simplificadas)
+        function initAdm() {
+            const sel = document.getElementById("adm-book-sel");
+            DB.books.forEach(b => sel.innerHTML += `<option value="${b.id}">${b.title}</option>`);
+        }
+
+        function saveContent() {
+            const id = document.getElementById("adm-book-sel").value;
+            const b = DB.books.find(x => x.id == id);
+            b.content = document.getElementById("adm-text").value;
+            b.buy = document.getElementById("adm-buy").value;
+            save(); alert("Salvo!"); render();
+        }
+    </script>
+</body>
+</html>
